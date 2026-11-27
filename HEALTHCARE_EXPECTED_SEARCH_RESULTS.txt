@@ -1,0 +1,24 @@
+HEALTHCARE DATASET — SEARCH RESULT CHECKLIST
+================================================
+
+Dataset documents: d1.txt through d10.txt
+
+1. Phrase query: patient care
+   Expected matching documents: d1, d5, d6
+   In d5, the phrase starts at positions 1 and 7:
+   - First occurrence: positions 1-2
+   - Second occurrence: positions 7-8
+
+2. Phrase query: medical research
+   Expected matching documents: d3, d5, d8
+
+3. Boolean query in Positional Index:
+   patient care AND medical research
+   Expected matching documents: d5
+
+4. Boolean query in Positional Index:
+   patient care AND NOT medical research
+   Expected matching documents: d1, d6
+
+These are dataset-derived matching results, not screenshots of a running application.
+Capture the actual application windows on the target Windows computer for submission evidence.
