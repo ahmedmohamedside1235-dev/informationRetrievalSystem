@@ -1,1 +1,42 @@
 pyspark==3.5.5
+streamlit==1.67.0
+
+
+
+#* term matrix                    1 , 0               
+#* invert index                   patient 1 , 4 , 5  
+
+#* positional index               
+#* Documentation                 
+
+#* boolean query                   
+#* ranking                        
+
+
+# TF  100 50 =>  and or the 
+# TF  20 50 => d2
+# WTF   1 + log10(raw TF) === log10(1 + raw TF)  
+# IDF  log10(10/df)
+# tf-idf  wtf idf  
+# 100 d1    d2 50    care 50  25
+
+
+#doc vector length  
+#query vector length 
+
+#normalized Doc tf-idf/doc vector length  patient
+
+
+#S => 
+
+#*   N             = number of documents in the collection
+#*   Raw TF        = number of occurrences of a term in a document
+#*   DF            = number of documents that contain the term
+#*   IDF           = log10(N / DF)
+#*   Weighted TF   = 1 + log10(raw TF) when raw TF > 0, otherwise 0
+#*   TF-IDF        = weighted TF * IDF 
+#*   Vector length = square root of the sum of the squared TF-IDF weights term of document 
+#*   Normalized    = TF-IDF / vector length (0 when the length is 0)
+#*   Similarity    = sum of (normalized query weight * normalized document weight)
+
+# size  care 100 d1   50 d2 

@@ -8,10 +8,13 @@
         "highlightbackground",
         "highlightthickness",
         "posexplode",
+        "pyspark",
         "rowheight",
         "Segoe",
         "selectbackground",
+        "selectbox",
         "selectforeground",
+        "streamlit",
         "xscrollcommand",
         "yscrollcommand"
     ]

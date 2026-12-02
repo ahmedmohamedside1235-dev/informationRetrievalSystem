@@ -1,0 +1,8 @@
+# Streamlit settings for this project.
+[server]
+# Do not ask for an email address the first time "streamlit run main.py" is used.
+showEmailPrompt = false
+
+[browser]
+# Do not send usage statistics.
+gatherUsageStats = false

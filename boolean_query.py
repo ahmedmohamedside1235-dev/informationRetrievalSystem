@@ -1,16 +1,22 @@
 MAX_NESTING = 50
 
-# Creates one word token. Operators are checked before lowercasing, so only the
-# exact uppercase words AND, OR and NOT are operators.
+
+                         #AND
+
+        #patient care                medical research
+
+
+
+
 def make_word_token(word):
     if word == "AND" or word == "OR" or word == "NOT":
         return (word, word)
     return ("WORD", word.lower())
 
 
-# Splits the query into tokens. Each token is a pair (kind, text).
-# Kinds: AND, OR, NOT, LPAREN, RPAREN, WORD. Parentheses are always separate tokens,
-# every other character (including punctuation) stays inside the word.
+
+
+
 def split_query_into_tokens(query_text):
     tokens = []
     current_word = ""
@@ -30,28 +36,28 @@ def split_query_into_tokens(query_text):
     return tokens
 
 
-# Returns the kind of the next token, or "END" when there are no more tokens.
+
 def peek_kind(state):
     if state["position"] >= len(state["tokens"]):
         return "END"
     return state["tokens"][state["position"]][0]
 
 
-# Returns the next token and moves to the following one.
+
 def read_token(state):
     token = state["tokens"][state["position"]]
     state["position"] = state["position"] + 1
     return token
 
 
-# Returns the token that was read last, or None at the start of the query.
+
 def previous_token(state):
     if state["position"] == 0:
         return None
     return state["tokens"][state["position"] - 1]
 
 
-# Builds the error message for a token that cannot start an operand.
+
 def describe_missing_operand(state):
     kind = peek_kind(state)
     previous = previous_token(state)
@@ -74,7 +80,7 @@ def describe_missing_operand(state):
     return "An operand is missing."
 
 
-# Builds the error message for a token that is left over after a complete expression.
+
 def describe_unexpected_token(state):
     kind = peek_kind(state)
     if kind == "END":
@@ -87,9 +93,9 @@ def describe_unexpected_token(state):
     return "Missing AND or OR before " + token_text + "."
 
 
-# primary := ( or_expr ) | WORD | WORD WORD ...
-# In Positional mode the whole run of consecutive words is one phrase leaf.
-# In term mode a leaf is always exactly one word.
+
+
+
 def parse_primary(state):
     kind = peek_kind(state)
     if kind == "WORD":
@@ -112,8 +118,8 @@ def parse_primary(state):
     raise ValueError(describe_missing_operand(state))
 
 
-# not_expr := NOT not_expr | primary
-# A double NOT cancels out, so NOT NOT x is the same as x.
+
+
 def parse_not_expression(state):
     negations = 0
     while peek_kind(state) == "NOT":
@@ -125,9 +131,9 @@ def parse_not_expression(state):
     return node
 
 
-# and_expr := not_expr ( AND not_expr )*
-# Implicit AND exists only in term mode: when a word is directly followed by another word.
-# (In Positional mode a word run is consumed by parse_primary, so this never applies.)
+
+
+
 def parse_and_expression(state):
     children = [parse_not_expression(state)]
     while True:
@@ -144,7 +150,7 @@ def parse_and_expression(state):
     return ("AND", children)
 
 
-# or_expr := and_expr ( OR and_expr )*
+
 def parse_or_expression(state):
     children = [parse_and_expression(state)]
     while peek_kind(state) == "OR":
@@ -155,8 +161,8 @@ def parse_or_expression(state):
     return ("OR", children)
 
 
-# Parses the query text. Returns (tree, "") when the query is valid
-# and (None, error_message) when it is not.
+
+
 def parse_boolean_query(query_text, group_words):
     tokens = split_query_into_tokens(query_text)
     if len(tokens) == 0:
@@ -177,21 +183,25 @@ def parse_boolean_query(query_text, group_words):
     return tree, ""
 
 
-# Collects every leaf of the tree as (words_tuple, negated).
-# negated is True when the leaf is under an odd number of NOT operators.
+
+
 def collect_leaves(tree, negated, found):
     kind = tree[0]
+
     if kind == "WORDS":
         found.append((tuple(tree[1]), negated))
+
     elif kind == "NOT":
         collect_leaves(tree[1], not negated, found)
+        
     else:
         for child in tree[1]:
             collect_leaves(child, negated, found)
+
     return found
 
 
-# Returns the distinct leaves (as word tuples) in order of first appearance.
+
 def get_distinct_phrases(leaves):
     phrases = []
     for leaf in leaves:
@@ -200,7 +210,7 @@ def get_distinct_phrases(leaves):
     return phrases
 
 
-# Returns the distinct leaves that appear at least once without a NOT above them.
+
 def get_positive_phrases(leaves):
     phrases = []
     for leaf in leaves:
@@ -209,9 +219,9 @@ def get_positive_phrases(leaves):
     return phrases
 
 
-# Evaluates the tree with set operations on document IDs.
-# leaf_sets maps each leaf (word tuple) to its set of document IDs.
-# NOT is taken against all_document_ids, the complete set of documents.
+
+
+
 def evaluate_query_tree(tree, leaf_sets, all_document_ids):
     kind = tree[0]
     if kind == "WORDS":
@@ -228,7 +238,7 @@ def evaluate_query_tree(tree, leaf_sets, all_document_ids):
     return result
 
 
-# Returns the matched documents as a list in the natural document order.
+
 def order_documents(matched_set, document_ids):
     ordered_ids = []
     for document_id in document_ids:
@@ -237,8 +247,8 @@ def order_documents(matched_set, document_ids):
     return ordered_ids
 
 
-# Builds the common result dictionary returned by the three Boolean search functions.
-# single_phrase holds the phrase text when the whole query is one phrase (Positional Index).
+
+
 def make_search_result(column_names, rows, matched_ids, missing_terms, document_column, single_phrase):
     result = {}
     result["columns"] = column_names
@@ -251,7 +261,7 @@ def make_search_result(column_names, rows, matched_ids, missing_terms, document_
     return result
 
 
-# Builds the result dictionary for an invalid query: no rows and an error message.
+
 def make_error_result(error_message):
     result = make_search_result([], [], [], [], -1, "")
     result["error"] = error_message
